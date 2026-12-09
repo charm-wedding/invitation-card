@@ -105,11 +105,21 @@
   const canvas = document.getElementById('scratch-card');
   const revealButton = document.getElementById('reveal-date');
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  let revealed = false, drawing = false, previous = null, strokes = 0;
+  let revealed = false, drawing = false, pointerActive = false, pendingScroll = false, previous = null, strokes = 0, lastCanvasWidth = 0;
   function goToWeddingCard() {
+    pendingScroll = false;
     const target = document.getElementById('wedding-card') || document.getElementById('events');
     if (!target) return;
     target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+  }
+  function scheduleScrollToWeddingCard() {
+    window.setTimeout(() => {
+      if (pointerActive) {
+        pendingScroll = true;
+      } else {
+        goToWeddingCard();
+      }
+    }, reducedMotion.matches ? 500 : 1100);
   }
   function revealDate() {
     if (revealed) {
@@ -117,14 +127,18 @@
       return;
     }
     revealed = true;
+    drawing = false;
+    previous = null;
     canvas.classList.add('revealed');
     revealButton.textContent = 'View wedding details ↓';
     revealButton.setAttribute('aria-label', document.body.dataset.revealLabel || 'Wedding date revealed: Saturday, 30 January 2027 at 8:00 PM IST');
-    window.setTimeout(goToWeddingCard, reducedMotion.matches ? 600 : 1400);
+    scheduleScrollToWeddingCard();
   }
-  function paintScratchCard() {
+  function paintScratchCard(force = false) {
     if (!context || revealed) return;
     const { width, height } = canvas.parentElement.getBoundingClientRect();
+    if (!force && lastCanvasWidth && Math.abs(width - lastCanvasWidth) < 2) return;
+    lastCanvasWidth = width;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = width * ratio; canvas.height = height * ratio;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -139,31 +153,61 @@
     previous = null;
   }
   function checkScratch() {
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    let transparent = 0, total = 0;
-    for (let index = 3; index < pixels.length; index += 256) { total++; if (pixels[index] < 128) transparent++; }
-    if (transparent / total > .35) revealDate();
+    const w = canvas.width, h = canvas.height;
+    if (!w || !h) return;
+    const pixels = context.getImageData(0, 0, w, h).data;
+    let transparent = 0, total = 0, centerTransparent = 0, centerTotal = 0;
+    const minX = Math.floor(w * 0.2), maxX = Math.ceil(w * 0.8);
+    const minY = Math.floor(h * 0.25), maxY = Math.ceil(h * 0.75);
+    const step = 8;
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        const alpha = pixels[(y * w + x) * 4 + 3];
+        const cleared = alpha < 128;
+        total++;
+        if (cleared) transparent++;
+        if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
+          centerTotal++;
+          if (cleared) centerTransparent++;
+        }
+      }
+    }
+    if ((total && transparent / total > .16) || (centerTotal && centerTransparent / centerTotal > .24)) {
+      revealDate();
+    }
   }
   function scratch(event) {
     if (!drawing || revealed) return;
     const bounds = canvas.getBoundingClientRect();
     const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
     context.globalCompositeOperation = 'destination-out';
-    context.lineWidth = 38; context.lineCap = 'round'; context.lineJoin = 'round';
+    context.lineWidth = 46; context.lineCap = 'round'; context.lineJoin = 'round';
     context.beginPath(); context.moveTo(previous ? previous.x : point.x, previous ? previous.y : point.y);
     context.lineTo(point.x, point.y); context.stroke();
-    context.beginPath(); context.arc(point.x, point.y, 19, 0, Math.PI * 2); context.fill();
+    context.beginPath(); context.arc(point.x, point.y, 23, 0, Math.PI * 2); context.fill();
     previous = point;
-    if (++strokes % 8 === 0) checkScratch();
+    if (++strokes % 6 === 0) checkScratch();
   }
   if (context) {
-    canvas.classList.add('ready'); revealButton.hidden = false; paintScratchCard();
+    canvas.classList.add('ready'); revealButton.hidden = false; paintScratchCard(true);
     revealButton.addEventListener('click', revealDate);
-    canvas.addEventListener('pointerdown', event => { drawing = true; previous = null; canvas.setPointerCapture(event.pointerId); scratch(event); });
+    canvas.addEventListener('pointerdown', event => {
+      if (revealed) return;
+      drawing = true; pointerActive = true; previous = null;
+      try { canvas.setPointerCapture(event.pointerId); } catch {}
+      scratch(event);
+    });
     canvas.addEventListener('pointermove', scratch);
-    const stopDrawing = () => { if (drawing && !revealed) checkScratch(); drawing = false; previous = null; };
+    const stopDrawing = () => {
+      pointerActive = false;
+      if (drawing && !revealed) checkScratch();
+      drawing = false; previous = null;
+      if (pendingScroll) goToWeddingCard();
+    };
     canvas.addEventListener('pointerup', stopDrawing); canvas.addEventListener('pointercancel', stopDrawing);
-    window.addEventListener('resize', paintScratchCard);
+    canvas.addEventListener('lostpointercapture', stopDrawing);
+    window.addEventListener('pointerup', stopDrawing); window.addEventListener('pointercancel', stopDrawing);
+    window.addEventListener('resize', () => paintScratchCard(false));
   }
   const gallery = [...document.querySelectorAll('.gallery-photo')];
   const lightbox = document.getElementById('lightbox');
