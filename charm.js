@@ -93,7 +93,7 @@
     if (openCard) { event.preventDefault(); closeEventCard(openCard, true); }
   });
 
-  const weddingDate = new Date(document.body.dataset.countdown || '2027-01-30T10:00:00+05:30').getTime();
+  const weddingDate = new Date(document.body.dataset.countdown || '2027-01-30T20:00:00+05:30').getTime();
   function updateCountdown() {
     const remaining = Math.max(0, weddingDate - Date.now());
     const values = [Math.floor(remaining / 86400000), Math.floor(remaining / 3600000) % 24, Math.floor(remaining / 60000) % 60, Math.floor(remaining / 1000) % 60];
@@ -111,7 +111,7 @@
     revealed = true;
     canvas.classList.add('revealed');
     revealButton.textContent = 'A date with forever ✓';
-    revealButton.setAttribute('aria-label', document.body.dataset.revealLabel || 'Wedding date revealed: January 30, 2027');
+    revealButton.setAttribute('aria-label', document.body.dataset.revealLabel || 'Wedding date revealed: Saturday, 30 January 2027 at 8:00 PM IST');
   }
   function paintScratchCard() {
     if (!context || revealed) return;
