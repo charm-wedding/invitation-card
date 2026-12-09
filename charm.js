@@ -106,12 +106,21 @@
   const revealButton = document.getElementById('reveal-date');
   const context = canvas.getContext('2d', { willReadFrequently: true });
   let revealed = false, drawing = false, previous = null, strokes = 0;
+  function goToWeddingCard() {
+    const target = document.getElementById('wedding-card') || document.getElementById('events');
+    if (!target) return;
+    target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+  }
   function revealDate() {
-    if (revealed) return;
+    if (revealed) {
+      goToWeddingCard();
+      return;
+    }
     revealed = true;
     canvas.classList.add('revealed');
-    revealButton.textContent = 'A date with forever ✓';
+    revealButton.textContent = 'View wedding details ↓';
     revealButton.setAttribute('aria-label', document.body.dataset.revealLabel || 'Wedding date revealed: Saturday, 30 January 2027 at 8:00 PM IST');
+    window.setTimeout(goToWeddingCard, reducedMotion.matches ? 600 : 1400);
   }
   function paintScratchCard() {
     if (!context || revealed) return;
