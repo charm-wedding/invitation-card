@@ -3202,3 +3202,29 @@ body[data-invitation] .hero-copy>.eyebrow {
     transform: none !important;
   }
 }
+
+/* Center the two memory polaroids side-by-side when .story-param is omitted. */
+.story-gallery:not(:has(.story-param)) {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+}
+
+.story-gallery:not(:has(.story-param)) .story-memories {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: none;
+  gap: 28px;
+}
+
+.story-gallery:not(:has(.story-param)) .story-memories img {
+  height: 280px;
+}
+
+@media (max-width: 600px) {
+  .story-gallery:not(:has(.story-param)) .story-memories {
+    gap: 14px;
+  }
+
+  .story-gallery:not(:has(.story-param)) .story-memories img {
+    height: 175px;
+  }
+}
