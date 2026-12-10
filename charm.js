@@ -6,11 +6,20 @@
 
   const gate = document.getElementById('invitation-gate');
   const openButton = document.getElementById('open-invitation');
-  if (gate && typeof gate.showModal === 'function') {
+  if (gate && openButton && typeof gate.showModal === 'function') {
     gate.showModal();
     document.body.classList.add('invitation-entering');
 
-    if (openButton && finePointer.matches && !reducedMotion.matches) {
+    const revealInvitation = () => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        document.body.classList.remove('invitation-entering');
+        document.querySelector('.site-header .wordmark')?.focus({ preventScroll: true });
+      });
+    };
+    gate.addEventListener('close', revealInvitation);
+
+    if (finePointer.matches && !reducedMotion.matches) {
       openButton.addEventListener('pointermove', event => {
         if (openButton.disabled) return;
         const rect = openButton.getBoundingClientRect();
@@ -32,12 +41,7 @@
       openButton.style.setProperty('--env-rx', '0deg');
       openButton.style.setProperty('--env-ry', '0deg');
       const finish = () => {
-        gate.close();
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        requestAnimationFrame(() => {
-          document.body.classList.remove('invitation-entering');
-          document.querySelector('.site-header .wordmark')?.focus({ preventScroll: true });
-        });
+        if (gate.open) gate.close();
       };
       if (reducedMotion.matches) { finish(); return; }
       const easing = 'cubic-bezier(.65, 0, .35, 1)';
@@ -49,6 +53,7 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
         gate.classList.add('opening');
         await new Promise(resolve => window.setTimeout(resolve, 760));
+        if (!gate.open) return;
         gate.classList.add('gate-fade-out');
         const content = gate.querySelector('.gate-content');
         await play(content, [
@@ -112,10 +117,11 @@
       sparkleCanvas.setAttribute('aria-hidden', 'true');
       document.body.appendChild(sparkleCanvas);
       sparkleCtx = sparkleCanvas.getContext('2d');
+      if (!sparkleCtx) return null;
       const syncSize = () => {
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        sparkleCanvas.width = window.innerWidth * ratio;
-        sparkleCanvas.height = window.innerHeight * ratio;
+        sparkleCanvas.width = Math.round(window.innerWidth * ratio);
+        sparkleCanvas.height = Math.round(window.innerHeight * ratio);
         sparkleCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
       };
       syncSize();
@@ -263,19 +269,29 @@
   }, { passive: true });
 
   const eventCards = [...document.querySelectorAll('.event-card--flip')];
+  const closeTimers = new WeakMap();
   const closeEventCard = (card, returnFocus = false) => {
     const toggle = card.querySelector('.event-card-toggle');
     const back = card.querySelector('.event-card-back');
+    if (!toggle || !back) return;
+    window.clearTimeout(closeTimers.get(card));
     card.classList.remove('is-flipped');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.tabIndex = 0;
-    window.setTimeout(() => { if (!card.classList.contains('is-flipped')) back.hidden = true; }, 650);
+    if (reducedMotion.matches) {
+      back.hidden = true;
+    } else {
+      closeTimers.set(card, window.setTimeout(() => {
+        if (!card.classList.contains('is-flipped')) back.hidden = true;
+      }, 650));
+    }
     if (returnFocus) toggle.focus();
   };
   eventCards.forEach(card => {
     const toggle = card.querySelector('.event-card-toggle');
     const back = card.querySelector('.event-card-back');
     const returnButton = card.querySelector('.event-card-return');
+    if (!toggle || !back || !returnButton) return;
     if (finePointer.matches && !reducedMotion.matches) {
       card.addEventListener('pointermove', event => {
         if (card.classList.contains('is-flipped')) return;
@@ -293,9 +309,11 @@
       });
     }
     toggle.addEventListener('click', () => {
+      window.clearTimeout(closeTimers.get(card));
       card.style.setProperty('--card-rx', '0deg');
       card.style.setProperty('--card-ry', '0deg');
       back.hidden = false;
+      void back.offsetWidth;
       requestAnimationFrame(() => card.classList.add('is-flipped'));
       toggle.setAttribute('aria-expanded', 'true');
       toggle.tabIndex = -1;
@@ -385,7 +403,7 @@
     if (!force && lastCanvasWidth && Math.abs(width - lastCanvasWidth) < 2) return;
     lastCanvasWidth = width;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = width * ratio; canvas.height = height * ratio;
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.globalCompositeOperation = 'source-over';
     const gold = context.createLinearGradient(0, 0, width, height);
