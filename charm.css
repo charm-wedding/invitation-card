@@ -2755,17 +2755,20 @@ body[data-invitation] .hero-copy>.eyebrow {
 }
 
 /* Framing alignment for the updated portraits without modifying the original image files. */
-.arch-frame img[src$="hero-couple.jpg"],
-.event-card-image[src$="hero-couple.jpg"] {
+.arch-frame img[src$="top.jpeg"] {
   object-position: center 22%;
 }
 
-.gallery-photo img[src$="gallery-candid.jpg"] {
-  object-position: 52% 24%;
+.event-card-image[src$="image2.jpeg"] {
+  object-position: center 42%;
 }
 
-.gallery-photo img[src$="gallery-portrait.jpg"] {
-  object-position: 54% 20%;
+.gallery-photo img[src$="gallery-candid.jpeg"] {
+  object-position: center 14%;
+}
+
+.gallery-photo img[src$="gallery-portrait.jpeg"] {
+  object-position: center 54%;
 }
 
 /* ============================================================================
