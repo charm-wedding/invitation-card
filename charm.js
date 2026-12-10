@@ -36,7 +36,7 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
         requestAnimationFrame(() => {
           document.body.classList.remove('invitation-entering');
-          document.querySelector('.site-header .wordmark').focus({ preventScroll: true });
+          document.querySelector('.site-header .wordmark')?.focus({ preventScroll: true });
         });
       };
       if (reducedMotion.matches) { finish(); return; }
@@ -64,16 +64,18 @@
 
   const menu = document.querySelector('.menu-toggle');
   const navigation = document.getElementById('navigation');
-  const closeMenu = () => { navigation.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); };
-  menu.addEventListener('click', () => {
-    const expanded = menu.getAttribute('aria-expanded') !== 'true';
-    menu.setAttribute('aria-expanded', String(expanded));
-    navigation.classList.toggle('is-open', expanded);
-  });
-  navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); }
-  });
+  if (menu && navigation) {
+    const closeMenu = () => { navigation.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); };
+    menu.addEventListener('click', () => {
+      const expanded = menu.getAttribute('aria-expanded') !== 'true';
+      menu.setAttribute('aria-expanded', String(expanded));
+      navigation.classList.toggle('is-open', expanded);
+    });
+    navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); }
+    });
+  }
 
   // Ambient golden dust motes in hero and thank-you sections.
   if (!reducedMotion.matches) {

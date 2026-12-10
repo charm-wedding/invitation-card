@@ -12,18 +12,16 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="charm.css?v=5">
-  <script src="charm.js?v=4" defer></script>
+  <link rel="stylesheet" href="charm.css?v=6">
+  <script src="charm.js?v=5" defer></script>
 </head>
 
 <body data-invitation="wedding-day" data-countdown="2027-01-30T20:00:00+05:30"
   data-reveal-label="Wedding date revealed: Saturday, 30 January 2027 at 8:00 PM IST"
   data-complete-message="The celebration has begun. Thank you for being part of our story!">
-  <a class="skip-link" href="#main">Skip to invitation</a>
   <dialog class="invitation-gate" id="invitation-gate" aria-labelledby="gate-title">
     <div class="gate-content">
       <span class="gate-crest" aria-hidden="true">✧</span>
-      <p class="eyebrow">You’re invited to our wedding</p>
       <h2 id="gate-title">You’re invited</h2>
       <button class="envelope" id="open-invitation" aria-label="Open Charu and Param’s wedding invitation">
         <span class="envelope-lining"></span><span class="envelope-pocket"></span><span class="envelope-flap"></span>
@@ -38,14 +36,6 @@
       <p class="gate-hint">Tap the seal to open our story</p>
     </div>
   </dialog>
-  <header class="site-header">
-    <a class="wordmark" href="#home" aria-label="Charm home">CHARM<span>CHARU &amp; PARAM</span></a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu <span
-        aria-hidden="true">☰</span></button>
-    <nav id="navigation" aria-label="Main navigation"><a href="#our-story">Our story</a><a href="#date">The date</a><a
-        href="#events">Wedding</a><a href="#gallery">Our moments</a></nav>
-    <a class="header-date" href="#date">Save the date <span aria-hidden="true">↗</span></a>
-  </header>
   <main id="main">
     <section class="hero" id="home">
       <div class="hero-copy"><span class="small-ornament" aria-hidden="true">✧</span>
@@ -53,7 +43,6 @@
         <h1>Charu <span class="ampersand">&amp;</span><br><em>Param</em></h1>
         <p class="hero-note">A little destiny.<br>A lot of love. A forever together.</p>
         <div class="hero-divider"><span></span><i aria-hidden="true">✦</i><span></span></div>
-        <a class="button" href="#date">Reveal the date <span aria-hidden="true">↗</span></a>
       </div>
       <div class="hero-art">
         <div class="arch-frame"><img src="images/top.jpeg"
@@ -146,8 +135,8 @@
           <button class="event-card-toggle" type="button" aria-label="View wedding details" aria-expanded="false"
             aria-controls="wedding-details">
             <span class="event-card-front"><img class="event-card-image" src="images/image2.jpeg"
-                alt="Charu and Param dressed for their celebration"><span class="event-card-front-copy"><strong>The
-                  Wedding</strong><span>A sacred promise and a lifetime together.</span></span></span>
+                alt="Charu and Param dressed for their celebration"><span class="event-card-front-copy"><strong>
+                  Tap for more details</strong><span>A sacred promise and a lifetime together.</span></span></span>
           </button>
           <section class="event-card-back" id="wedding-details" hidden aria-label="Wedding details">
             <p class="eyebrow">A SACRED CELEBRATION</p>
